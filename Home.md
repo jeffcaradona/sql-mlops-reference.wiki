@@ -4,9 +4,9 @@
 
 A scheduled job sends 48 measurements to SQL Server. The connection drops before the client sees the result. Someone runs the job again. A report now shows 96 rows.
 
-**Did we store the data twice?** By the end of this guide, you’ll be able to explain two ways that number could arise, find out which one happened, and explain why it matters for a forecast.
+**Did we store the data twice?** By the end of this guide, you'll be able to explain two ways that number could arise, find out which one happened, and explain why it matters for a forecast.
 
-This project uses Node.js and SQL Server to teach the data side of machine learning operations (MLOps). The importer records which data arrived and what happened on each attempt. We’ll use that record to explore how someone could reproduce a prediction months later.
+This project uses Node.js and SQL Server to teach the data side of machine learning operations (MLOps). The importer records which data arrived and what happened on each attempt. We'll use that record to explore how someone could reproduce a prediction months later.
 
 ## Learning path
 
@@ -18,13 +18,13 @@ This project uses Node.js and SQL Server to teach the data side of machine learn
 | [4. Challenge a forecast](#challenge-a-forecast) | Which forecast was closer, and was the comparison fair? | Score two rules by hand. |
 | [5. Build a gap detector](#build-a-gap-detector) | Can aligned readings still hide a missing interval? | Write a test first, then implement the rule. |
 
-**Quick links** · [Local setup](#local-setup) · [SQL Server lab](#sql-server-lab) · [Source map](#source-map) · [Check your understanding](#check-your-understanding)
+**Quick links** / [Local setup](#local-setup) / [SQL Server lab](#sql-server-lab) / [Source map](#source-map) / [Check your understanding](#check-your-understanding)
 
 **Reading only?** All the data needed to work through the reasoning is on this page. If you have ten minutes, read lessons 1 and 3. If you prefer to start with the statistics, jump to lesson 4. Each exercise gives you a chance to predict an outcome before reading the answer.
 
-**Working implementation** · CSV ingestion, validation, file fingerprints, dataset versions and audit records.
+**Working implementation** / CSV ingestion, validation, file fingerprints, dataset versions and audit records.
 
-**Learning exercises** · Forecast comparison and gap detection. You will calculate or implement these yourself. They are outside the current import command.
+**Learning exercises** / Forecast comparison and gap detection. You will calculate or implement these yourself. They are outside the current import command.
 
 ## Local setup
 
@@ -51,7 +51,7 @@ The SHA-256 fingerprint of the supplied file with LF line endings is `e97e05e48b
 
 Paths on this page start at the root of either source checkout. Wiki pages live separately, so the guide names files directly.
 
-| When you want to understand… | Open | Look for |
+| When you want to understand... | Open | Look for |
 |---|---|---|
 | Arguments, settings and connection lifetime | `src/cli/import-proxmox.js` | `main` and `connectionConfig` |
 | The order of work | `src/pipelines/proxmox-cpu.js` | `importCpu` |
@@ -69,7 +69,7 @@ The **functional core** interprets the data. The **imperative shell** reads file
 
 **Lesson 1 of 5**
 
-Suppose a colleague says “the server was at 0.05646.” Before using the number, you need a unit, a time interval and a machine. Start at the sample file `examples/proxmox-cpu/synthetic.csv`. The lines beginning with `#` describe the export. The next line names the columns.
+Suppose a colleague says "the server was at 0.05646." Before using the number, you need a unit, a time interval and a machine. Start at the sample file `examples/proxmox-cpu/synthetic.csv`. The lines beginning with `#` describe the export. The next line names the columns.
 
 Here are the header and first data row. The initial blank field is part of this export format.
 
@@ -117,7 +117,7 @@ Use the [source map](#source-map) to find each function. Follow the data in this
 
 ### Why three fields become four
 
-The database key combines `DatasetVersionId`, `Host` and `ObservedAtUtc`. A key answers “which measurements count as the same row?” Imagine a corrected export arrives tomorrow.
+The database key combines `DatasetVersionId`, `Host` and `ObservedAtUtc`. A key answers "which measurements count as the same row?" Imagine a corrected export arrives tomorrow.
 
 | Version | Host | UTC time | CPU fraction | Accept this key? |
 |---|---|---|---:|---|
@@ -137,7 +137,7 @@ Two machines can report at the same instant. The second machine's observation wo
 
 **Try explaining it aloud.** What information did we keep, and which details disappeared when the source averaged five minutes of activity?
 
-[Back to learning path](#learning-path) · [Next · Change the input](#change-the-input)
+[Back to learning path](#learning-path) / [Next / Change the input](#change-the-input)
 
 ---
 
@@ -225,7 +225,7 @@ Enter `.exit` to leave Node. Open the unit tests in `test/proxmox-cpu.test.js` a
 
 **What have we established?** We know how the core interprets the bytes. Only a live database can demonstrate whether the transaction actually commits and whether a retry reuses the version.
 
-[Back to learning path](#learning-path) · [Next · Reconstruct a retry](#reconstruct-a-retry)
+[Back to learning path](#learning-path) / [Next / Reconstruct a retry](#reconstruct-a-retry)
 
 ---
 
@@ -287,7 +287,7 @@ WHERE r.DatasetVersionId = 7;
 <details>
 <summary>Why can a correct import produce a count of 96?</summary>
 
-The join pairs each measurement with both attempts. That produces 2 × 48 rows. SQL has stored only 48 measurements. Training on this join would give more weight to snapshots with more retries.
+The join pairs each measurement with both attempts. That produces 2 times 48 rows. SQL has stored only 48 measurements. Training on this join would give more weight to snapshots with more retries.
 
 To count measurements, start from the table whose rows represent measurements. Use the actual version ID from your database.
 
@@ -321,7 +321,7 @@ Follow [the isolated SQL Server setup](#sql-server-lab) in `SqlMlopsDemo`. Run t
 
 **What if a colleague gets a different version ID?** Two databases can allocate different IDs for identical bytes. Compare the dataset name and SHA-256 across databases. Record the code revision as well, since a different importer can interpret the same bytes differently.
 
-[Back to learning path](#learning-path) · [Next · Challenge a forecast](#challenge-a-forecast)
+[Back to learning path](#learning-path) / [Next / Challenge a forecast](#challenge-a-forecast)
 
 ---
 
@@ -386,13 +386,13 @@ A row-based average over the three readings preceding 00:25 would quietly reach 
 
 ### From a calculation to an experiment
 
-To reproduce this comparison later, record the dataset version and digest, code revision, host, forecast horizon, history length, gap policy, evaluation dates and metric units. A useful question for review is “What could the predictor have known at that instant?”
+To reproduce this comparison later, record the dataset version and digest, code revision, host, forecast horizon, history length, gap policy, evaluation dates and metric units. A useful question for review is "What could the predictor have known at that instant?"
 
 Including the value at 00:20 in a prediction **for** 00:20 is called **data leakage**. The computation uses an answer it would not have in service. Sorting by time helps, but the exact boundary of the calculation still matters.
 
 These calculations are exercises. The application currently imports observations. Building and evaluating forecasting rules is future work.
 
-[Back to learning path](#learning-path) · [Next · Build a gap detector](#build-a-gap-detector)
+[Back to learning path](#learning-path) / [Next / Build a gap detector](#build-a-gap-detector)
 
 ---
 
@@ -519,7 +519,7 @@ Expect an empty list first and one missing reading for node-a second. The CSV st
 
 When you can explain why a successful import can still contain a time gap, you are ready to design a profiling step.
 
-[Back to learning path](#learning-path) · [Next · Check your understanding](#check-your-understanding)
+[Back to learning path](#learning-path) / [Next / Check your understanding](#check-your-understanding)
 
 ---
 
@@ -549,13 +549,13 @@ Imagine the next dataset records a room's temperature every five minutes. Two se
 <details>
 <summary>One defensible design</summary>
 
-Keep a stable sensor identity in the key alongside the version and UTC time. Record location and installation dates separately so two sensors in the same room remain distinguishable. Preserve the unit and decide how replacements affect comparisons. A temperature of 22 °C is ordinary, but the CPU fraction check would reject it. Keep the general version and audit concepts and design a separate temperature validator and storage procedure.
+Keep a stable sensor identity in the key alongside the version and UTC time. Record location and installation dates separately so two sensors in the same room remain distinguishable. Preserve the unit and decide how replacements affect comparisons. A temperature of 22 degrees Celsius is ordinary, but the CPU fraction check would reject it. Keep the general version and audit concepts and design a separate temperature validator and storage procedure.
 
 </details>
 
 You have reached the goal of the guide if you can explain why **a successful import, a complete time series and a fair prediction are three separate claims**, and choose evidence for each one.
 
-[Back to learning path](#learning-path) · [Try the SQL Server lab](#sql-server-lab)
+[Back to learning path](#learning-path) / [Try the SQL Server lab](#sql-server-lab)
 
 ---
 
@@ -642,4 +642,4 @@ On a fresh database, the first attempt imports 48 rows. The second reads 48 rows
 
 This demonstrates sequential retry behavior. The exercise does not simulate a dropped connection, concurrent writers or rollback during an interrupted SQL transaction.
 
-[Return to the retry investigation](#reconstruct-a-retry) · [Back to learning path](#learning-path)
+[Return to the retry investigation](#reconstruct-a-retry) / [Back to learning path](#learning-path)
